@@ -3,4 +3,4 @@
 )
 
 (declare-source
-  :source ["src"])
+  :source ["src/"])
