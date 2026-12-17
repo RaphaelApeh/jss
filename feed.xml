@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<rss version="2.0">
+ <channel>
+  <title>Example &amp; Blog</title>
+  <link>https://example.com/</link>
+  <description><![CDATA[A <b>test</b> feed]]></description>
+  <language>en-us</language>
+  <item>
+   <title>Hello World</title>
+   <link>https://example.com/hello</link>
+   <description>First &lt;post&gt;</description>
+   <guid isPermaLink="false">post-1</guid>
+   <pubDate>Tue, 10 Jun 2025 12:00:00 GMT</pubDate>
+   <category>Janet</category>
+   <enclosure url="https://example.com/a.mp3" type="audio/mpeg" length="123" />
+  </item>
+ </channel>
+</rss>

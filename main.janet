@@ -1,4 +1,6 @@
 (import ./src/jss :as jss)
 
 
-(jss/from-file "feed.xml")
+(defn main [& args]
+    (jss/from-file "feed.xml")    
+    )

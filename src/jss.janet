@@ -118,11 +118,11 @@
 
 
 (defn- parse-xml [xml]
-    (assert (string? xml) "parse expects an XML string")
+    (assert (string? xml) "Expected a string")
     (def root 
         {
             :name "#document"
-            :attrs (symbol)#@{}
+            :attrs @{}
             :children (array)
             :txt (array)
         })
@@ -196,10 +196,103 @@
     (get (root :children) 0)
     )
 
-(defn feed-gen [content]
-    (assert false "Not Impl")
-)
+(defn- local-name [name]
+  (def colon (string/find ":" name))
+  (if colon (string/slice name (+ colon 1)) name))
 
-(defn from-file [filename]
-    (feed-gen (slurp filename))
-    )
+(defn- child-nodes [node name]
+  (def out (array))
+  (each child (node :children)
+    (when (or (= (child :name) name) (= (local-name (child :name)) name))
+      (array/push out child)))
+  out)
+
+(defn- child [node name]
+  (def found (child-nodes node name))
+  (if (> (length found) 0) (get found 0) nil))
+
+(defn- node-text [node]
+  (if node (string/trim (string/join (node :text))) nil))
+
+(defn- value [node name]
+  (node-text (child node name)))
+
+(defn- optional-value [node name]
+  (def v (value node name))
+  (if (or (nil? v) (= v "")) nil v))
+
+(defn- parse-category [node]
+  {:term (or (get (node :attrs) "term") (node-text node))
+   :scheme (get (node :attrs) "domain")
+   :label (get (node :attrs) "label")})
+
+(defn- parse-enclosure [node]
+  {:url (get (node :attrs) "url")
+   :type (get (node :attrs) "type")
+   :length (get (node :attrs) "length")})
+
+(defn- parse-item [node]
+  (def categories (array))
+  (each c (child-nodes node "category")
+    (array/push categories (parse-category c)))
+  (def enclosures (array))
+  (each e (child-nodes node "enclosure")
+    (array/push enclosures (parse-enclosure e)))
+  (def result {:title (optional-value node "title")
+               :link (optional-value node "link")
+               :description (optional-value node "description")
+               :author (optional-value node "author")
+               :guid (optional-value node "guid")
+               :comments (optional-value node "comments")
+               :published (optional-value node "pubDate")
+               :categories categories
+               :enclosures enclosures})
+  (def creator (or (optional-value node "creator")
+                   (optional-value node "author")))
+  (when creator (put result :creator creator))
+  (def content (child node "encoded"))
+  (when content (put result :content (node-text content)))
+  result)
+
+(defn- parse-channel [node]
+  (def items (array))
+  (each item (child-nodes node "item")
+    (array/push items (parse-item item)))
+  (def categories (array))
+  (each c (child-nodes node "category")
+    (array/push categories (parse-category c)))
+  {:title (optional-value node "title")
+   :link (optional-value node "link")
+   :description (optional-value node "description")
+   :language (optional-value node "language")
+   :copyright (optional-value node "copyright")
+   :managing-editor (optional-value node "managingEditor")
+   :webmaster (optional-value node "webMaster")
+   :published (optional-value node "pubDate")
+   :last-build-date (optional-value node "lastBuildDate")
+   :generator (optional-value node "generator")
+   :docs (optional-value node "docs")
+   :ttl (optional-value node "ttl")
+   :categories categories
+   :items items})
+
+
+(defn feed-gen [content]
+  "Parse an RSS XML string into a table."
+  (def root (parse-xml content))
+  (when (not= (local-name (root :name)) "rss")
+    (error  (string "expected <rss> root, got <" (root :name) ">")))
+  (def version (get (root :attrs) "version"))
+  (when (and version (not= version "2.0"))
+    (error  (string "unsupported RSS version: " version)))
+  (def channel (child root "channel"))
+  (when (not channel) (error  "RSS document has no <channel> element"))
+  (def feed (parse-channel channel))
+  (put feed :type :rss)
+  (put feed :version (or version "2.0"))
+  feed)
+
+(defn from-file 
+    "Parse an RSS feed from file." 
+    [filename]
+    (feed-gen (slurp filename)))
