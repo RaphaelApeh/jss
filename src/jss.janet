@@ -1,3 +1,5 @@
+# A small RSS 2.0 parser and serializer written in pure Janet.
+
 #   Copyright (c) 2026 Raphael Apeh
 
 #   Permission is hereby granted, free of charge, to any person obtaining a copy
