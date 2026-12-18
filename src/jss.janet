@@ -277,7 +277,7 @@
    :items items})
 
 
-(defn feed-gen [content]
+(defn feed-parser [content &opt flag]
   "Parse an RSS XML string into a table."
   (def root (parse-xml content))
   (when (not= (local-name (root :name)) "rss")
@@ -291,8 +291,3 @@
   (put feed :type :rss)
   (put feed :version (or version "2.0"))
   feed)
-
-(defn from-file 
-    "Parse an RSS feed from file." 
-    [filename]
-    (feed-gen (slurp filename)))

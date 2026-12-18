@@ -2,5 +2,7 @@
 
 
 (defn main [& args]
-    (jss/from-file "feed.xml")    
+    # (jss/feed-parser "feed.xml" :file)   
+    # (jss/feed-parser "feed.xml" :text) DEFAULT
+      
     )
